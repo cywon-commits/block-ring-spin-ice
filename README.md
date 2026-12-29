@@ -26,6 +26,7 @@ python scripts/run_equilibrium.py      # 평형 상태 (병렬 템퍼링, 코어
 python scripts/run_kinetics.py         # 한 섬씩 뒤집는 동역학
 python scripts/run_host.py             # 바깥 격자에 넣은 고리
 python scripts/run_micromag.py         # 실제 섬 치수의 결합 세기
+python scripts/micromag_mesh.py        # 얇은 섬을 2.5 nm 격자로 다시 계산한 확인
 python scripts/wall_cost.py            # 벽을 블록 안으로 옮기는 에너지 (온도 0)
 python scripts/wall_sum.py             # 같은 에너지의 n에 따른 기울기를 격자 합으로 구한 값
 python scripts/length_window.py        # 상태가 2k개로 남는 섬 길이의 한계 (온도 0)
@@ -56,7 +57,7 @@ python scripts/figure_window.py        # figures/length_window.png
 | `data/length_window.csv`, `data/length_limits.csv` | 섬 길이에 따른 바닥상태와 그 한계 |
 | `data/kinetics.csv`, `data/activation.csv`, `data/freezing.csv` | 벽이 옮겨 가는 시간, 활성화 에너지, 얼어붙는 온도 |
 | `data/host_levels.csv`, `data/host.csv` | 바깥 격자에 넣은 고리의 온도 0 준위와 온도에 따른 벽의 자리 |
-| `data/micromag.csv` | 실제 섬의 결합 세기와 꼭짓점 에너지 |
+| `data/micromag.csv`, `data/micromag_mesh.csv` | 실제 섬의 결합 세기와 꼭짓점 에너지, 더 잘게 나눈 격자의 확인 |
 
 ## 모형과 단위
 

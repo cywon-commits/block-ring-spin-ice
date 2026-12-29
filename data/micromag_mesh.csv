@@ -1,0 +1,17 @@
+spacing_nm,cell_nm,state,start,energy_meV,steps
+600,2.5,ordered,straight,2224.86,161
+600,2.5,ordered,bent,2224.633,2212
+600,2.5,broken,straight,2311.245,1667
+600,2.5,broken,bent,2311.246,2937
+650,2.5,ordered,straight,2311.298,188
+650,2.5,ordered,bent,2311.321,3050
+650,2.5,broken,straight,2385.705,1354
+650,2.5,broken,bent,2385.705,2770
+700,2.5,ordered,straight,2359.445,176
+700,2.5,ordered,bent,2359.463,2843
+700,2.5,broken,straight,2421.513,1214
+700,2.5,broken,bent,2421.511,2795
+800,2.5,ordered,straight,2411.006,190
+800,2.5,ordered,bent,2411.025,2519
+800,2.5,broken,straight,2454.24,1111
+800,2.5,broken,bent,2454.24,2611

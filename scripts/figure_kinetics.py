@@ -1,5 +1,5 @@
 """Figure: how fast the wall moves when single islands flip, and which real islands hold it on a cut. Run: python scripts/figure_kinetics.py
-Reads data/kinetics.csv, data/activation.csv, data/micromag.csv, data/wall_cost.csv."""
+Reads data/kinetics.csv, data/activation.csv, data/micromag.csv, data/micromag_mesh.csv, data/wall_cost.csv."""
 import csv
 import os
 import numpy as np
@@ -22,7 +22,7 @@ def load(f):
 K, F, M = load('kinetics.csv'), load('activation.csv'), load('micromag.csv')
 W = [r for r in load('wall_cost.csv') if r['k'] == 5 and r['model'] == 'all']
 fig, ax = plt.subplots(2, 2, figsize=(7.2, 5.6))
-fig.subplots_adjust(left=.085, right=.985, top=.93, bottom=.085, wspace=.27, hspace=.42)
+fig.subplots_adjust(left=.085, right=.955, top=.93, bottom=.085, wspace=.27, hspace=.42)
 for a, l, t in ((ax[0, 0], 0., 'point dipoles, $\\ell=0$'), (ax[0, 1], .65, 'long islands, $\\ell=0.65$')):
     for n, (c, m) in NS.items():
         r = [x for x in K if x['l'] == l and x['n'] == n and x['hops'] >= 10]
@@ -54,11 +54,23 @@ for name, c, m, t in (('220x80x15', '#0B5FA5', 'o', '220 × 80 × 15 nm'), ('470
     r = [x for x in M if x['island'] == name]
     x = [v['l'] for v in r]
     a.plot(x, [v['cut_over_break4'] for v in r], color=c, marker=m, ms=5, lw=1.4)
-a.axhline(1, color='k', lw=.8, ls=':')
-a.text(.455, 1.03, 'above: wall leaves the cut', fontsize=8, va='bottom')
-a.text(.455, .97, 'below: wall stays on the cut', fontsize=8, va='top')
-a.text(.805, .72, '220 × 80 × 15 nm', color='#0B5FA5', fontsize=8, ha='right')
-a.text(.62, .82, '470 × 170 × 2.5 nm', color='#C4511B', fontsize=8, ha='right')
+    if name == '220x80x15':
+        a.plot(*[[v[z] for v in M if v['island'] == name+' fine'] for z in ('l', 'cut_over_break4')], color=c, marker=m, ms=5, mfc='w', lw=0)
+        continue
+    mesh, cut = list(csv.DictReader(open(ROOT+'/data/micromag_mesh.csv'))), {v['spacing_nm']: v for v in r}
+    low = {}
+    for v in mesh:
+        k = float(v['spacing_nm']), v['state']
+        low[k] = min(low.get(k, 1e9), float(v['energy_meV']))
+    d = [k for k in cut if (k, 'broken') in low]
+    a.plot([cut[k]['l'] for k in d], [cut[k]['cut_meV']/(low[k, 'broken']-low[k, 'ordered']) for k in d], color=c, marker=m, ms=5, mfc='w', lw=0)
+    print(*['%d nm: break4 %.2f, ratio %.3f' % (k, low[k, 'broken']-low[k, 'ordered'], cut[k]['cut_meV']/(low[k, 'broken']-low[k, 'ordered'])) for k in d], sep='\n')
+for y, t in ((.905, '$n\\geq5$'), (.85, '$n=4$')):                  # rod model, all pairs: the wall leaves above these values
+    a.axhline(y, color='k', lw=.8, ls=':')
+    a.text(.822, y, t, fontsize=8, va='center')
+a.text(.455, 1.2, 'dotted: the wall leaves the cut above\nopen: finer mesh', fontsize=8, va='top')
+a.text(.805, .64, '220 × 80 × 15 nm', color='#0B5FA5', fontsize=8, ha='right')
+a.text(.595, .77, '470 × 170 × 2.5 nm', color='#C4511B', fontsize=8, ha='right')
 a.set(xlabel='island length / lattice spacing', ylabel='violated cut / broken vertex', xlim=(.44, .82), ylim=(.4, 1.3))
 a.set_title('energy ratio of real islands (micromagnetics)', loc='left')
 for a, s in zip(ax.flat, 'abcd'):
