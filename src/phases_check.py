@@ -1,17 +1,24 @@
 """Checks of the ground states of a block ring for every coupling ratio r = a/b < 1. Needs numpy and proof_2k_check.py.
-Run: python phases_check.py [number of random layouts]       (about a minute for 100)
+Run: python phases_check.py [number of random layouts]       (a few minutes for 100)
 
 n loops, hole width p, k cuts (k odd), h_i = number of neighbours of cut i on the hole side that are not corners (0, 1 or 2).
 Formulas (energies above E0; M = 4p-k):
   r < 1/2                2k                            2an
   r = 1/2, n >= 3        6 sum(1+h_i)                  2an
-  1/2 < r < 2/3, n >= 3  4 sum(h_i)                    L = 2a(n-2)+4(b-a),   gap min{2(2a-b), 2(2b-3a)}       for p >= 2
+  1/2 < r < 2/3, n >= 3  4 sum(h_i)                    L = 2a(n-2)+4(b-a)                                      for p >= 2
                          12, 12+2^(n+1) or 2^(n+1)     L+min{dB, (n-2)dI},   dB = 2(2a-b), dI = 2(2b-3a)       for p = 1 (then k = 3)
-                         for r below, at or above (2n-3)/(3n-4); the gap is the distance between the two lowest of dB, (n-2)dI, min{2dB, dB+dI}
+                         for r below, at or above (2n-3)/(3n-4)
   r = 2/3, n >= 3        paths(...) below              4(b-a)(n-1)
   2/3 < r < 1, n >= 3    2^(n+1) M                     4(b-a)(n-1)
   n = 2: r = 1/2         2(4M+3k+sum h_i)              4a
   n = 2: 1/2 < r < 1     8M                            4(b-a)
+Gap between the two lowest energies:
+  r < 1/2                min{2(b-2a), 4an}
+  r = 1/2                b
+  1/2 < r < 2/3, n >= 3  min{dB, dI} for p >= 2; for p = 1 the distance between the two lowest different values of dB, (n-2)dI, min{2dB, dB+dI}
+  r = 2/3, n >= 3        2b/3
+  2/3 < r < 1, n >= 3    min{2(3a-2b), 2(b-a)} for p >= 2, 2(b-a) for p = 1
+  n = 2: 1/2 < r < 1     min{2(2a-b), 2(b-a)}
 The random layouts leave out p = 1 with n >= 3; that case has one layout for each n and is checked separately for n = 3 to 6.
 All couplings here are whole numbers, so energies are exact and compared with tolerance 0. Numbers of states are kept in double
 precision; that is exact while every intermediate number is below 2^53, which proof_2k_check.py asserts.
@@ -68,14 +75,23 @@ def formula(n, p, cuts, a, b):
 
 
 def gap(n, p, a, b):
-    """first excitation energy for r < 2/3 (n >= 3 above 1/2)"""
+    """energy of the first excited level above the ground state, for every a < b"""
     if 2*a < b:
         return min(2*(b-2*a), 4*a*n)
-    on_cut, inside = 2*(2*a-b), 2*(2*b-3*a)
-    if p > 1:
-        return min(on_cut, inside)
-    e = sorted({on_cut, (n-2)*inside, min(2*on_cut, on_cut+inside)})
-    return e[1]-e[0]
+    on_cut, corner = 2*(2*a-b), 2*(b-a)
+    if 2*a == b:
+        return b                                               # every vertex energy is a multiple of b
+    if n == 2:
+        return min(on_cut, corner)
+    if 3*a < 2*b:
+        inside = 2*(2*b-3*a)
+        if p > 1:
+            return min(on_cut, inside)
+        e = sorted({on_cut, (n-2)*inside, min(2*on_cut, on_cut+inside)})
+        return e[1]-e[0]
+    if 3*a == 2*b or p == 1:
+        return corner                                          # at r = 2/3 every vertex energy is a multiple of 2(b-a) = 2b/3
+    return min(2*(3*a-2*b), corner)
 
 
 def vertex_table():
@@ -103,18 +119,17 @@ if __name__ == '__main__':
         cuts = [('U', 1), ('D', 1), ('L', 1)]
         isl = C.ring(n, 1, cuts)
         rc = Fraction(2*n-3, 3*n-4)
-        for r in sorted({Fraction(49, 100), Fraction(1, 2), Fraction(51, 100), Fraction(11, 20), Fraction(3, 5), rc, Fraction(13, 20), Fraction(66, 100), Fraction(2, 3), Fraction(7, 10)}):
+        for r in sorted({Fraction(49, 100), Fraction(1, 2), Fraction(51, 100), Fraction(11, 20), Fraction(3, 5), rc, Fraction(13, 20), Fraction(66, 100), Fraction(2, 3), Fraction(7, 10), Fraction(9, 10)}):
             a, b = 2*r.numerator, 2*r.denominator
             e0 = C.check_layout(isl, n, 1, cuts, a, b)
             (e, w), (f, _) = C.levels(len(isl), C.couplings(isl, a, b), 0)
             assert (w, e-e0) == formula(n, 1, cuts, a, b)
-            if 3*a < 2*b and 2*a != b:
-                assert f-e == gap(n, 1, a, b)
+            assert f-e == gap(n, 1, a, b)
             print('  %d %5s%s | %d, %.4f, %.4f' % (n, r, ' = rc' if r == rc else '     ', w, (e-e0)/b, (f-e)/b), flush=True)
     rng = np.random.default_rng(7)
     want = int(sys.argv[1]) if len(sys.argv) > 1 else 60
     done = 0
-    print(' k n p  q | states at r = 0.49, 1/2, 0.51, 0.60, 0.66, 2/3, 0.70, 0.95')
+    print(' k n p  q | states at r = 0.49, 1/2, 0.51, 0.60, 0.66, 2/3, 0.70, 3/4, 0.95')
     while done < want:
         n = int(rng.choice([2, 3, 4], p=[.25, .5, .25]))
         p = int(rng.integers(1 if n == 2 else 2, 8 if n < 4 else 6))
@@ -123,12 +138,11 @@ if __name__ == '__main__':
             continue
         isl = C.ring(n, p, cuts)
         out = []
-        for a, b in ((49, 100), (1, 2), (51, 100), (60, 100), (66, 100), (2, 3), (70, 100), (95, 100)):
+        for a, b in ((49, 100), (1, 2), (51, 100), (60, 100), (66, 100), (2, 3), (70, 100), (3, 4), (95, 100)):
             e0 = C.check_layout(isl, n, p, cuts, a, b)
             (e, w), (f, _) = C.levels(len(isl), C.couplings(isl, a, b), 0)
             assert (w, e-e0) == formula(n, p, cuts, a, b), (n, p, cuts, a, b, w, e-e0, formula(n, p, cuts, a, b))
-            if 2*a < b or n >= 3 and b < 2*a and 3*a < 2*b:
-                assert f-e == gap(n, p, a, b)
+            assert f-e == gap(n, p, a, b), (n, p, cuts, a, b, f-e, gap(n, p, a, b))
             out.append(w)
         print('%2d %d %d %2d |' % (len(cuts), n, p, sum((c in (1, p)) for _, c in cuts)), out, flush=True)
         done += 1

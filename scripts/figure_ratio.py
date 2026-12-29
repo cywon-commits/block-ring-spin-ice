@@ -59,7 +59,7 @@ for n in ns:
 ax.axvline(2/3, color='k', lw=.8, ls=':', ymin=0, ymax=.88)
 ax.set(xlim=(.35, .85), ylim=(1.5, 9.4), yticks=ns, xlabel='coupling ratio $r=a/b$', ylabel='ring width $n$')
 ax.set_xticks([.4, .5, .6, 2/3, .8], ['0.4', '1/2', '0.6', '2/3', '0.8'])
-ax.set_title('upper bar $p\\geq2$,  lower bar $p=1$\n($p$: width of the hole)', fontsize=8)
+ax.set_title('upper bar $p\\geq2$: both ends loose\nlower bar $p=1$: outer end only', fontsize=8)
 ax.text(-.17, 1.17, 'b', transform=ax.transAxes, fontsize=11, weight='bold', ha='right')
 for x, s, c in ((.425, 'on cut', CUT), (.583, 'loose ends', '#3E78A8'), (.76, 'in block', IN)):
     ax.text(x, 8.85, s, ha='center', va='center', fontsize=7.5, color=c)
@@ -101,17 +101,19 @@ ax.set_yticks([10, 100, 1000, 10000], ['10', '100', '1k', '10k'])
 ax.legend(loc='upper left', title='$k=3,\\ n=4$', title_fontsize=8, handlelength=2.4, borderaxespad=.1)
 ax.text(-.2, 1.04, 'd', transform=ax.transAxes, fontsize=11, weight='bold', ha='right')
 
-# e: gap
+# e: gap. Where the ground states change, the levels cross: the gap falls to zero on both sides (open marks), while the gap at that ratio is finite (filled)
 ax = fig.add_subplot(low[2])
-x = np.array([q for q in r if q not in (Q//2,) and 3*q < 2*Q])
-for p, c, s in ((5, 'k', '-'), (1, '#8A5AA8', (0, (4, 1.5)))):
-    y = np.array([gap(4, p, int(q), Q)/Q for q in x])
-    for part in (x < Q//2, x > Q//2) if p > 1 else (x < Q//2, (x > Q//2) & (8*x < 5*Q), 8*x > 5*Q):
-        ax.plot(x[part]/Q, y[part], color=c, lw=2, ls=s, label={5: 'hole $p\\geq2$', 1: 'hole $p=1$'}[p] if part[0] else None)
-ax.plot(.6, .4, 'o', color='k', ms=5)
-ax.annotate('$0.4b$ at\n$r=3/5$', (.6, .4), (.592, .43), fontsize=8, ha='right')
-ax.set(xlabel='coupling ratio $r=a/b$', ylabel='gap / $b$', xlim=(.4, .7), ylim=(0, 1), yticks=[0, .2, .4, .6, .8, 1])
-ax.set_xticks([.4, .5, .6, 2/3], ['0.4', '1/2', '0.6', '2/3'])
-ax.legend(loc='upper left', handlelength=2.4, borderaxespad=.1, title='$n=4$', title_fontsize=8)
+for p, c, s, m, sp in ((5, 'k', '-', 'o', (Q//2, 2*Q//3)), (1, '#8A5AA8', (0, (4, 1.5)), 's', (Q//2, 5*Q//8))):
+    y = np.array([gap(4, p, int(q), Q)/Q for q in r])
+    edge = [r[0]-1, *sp, r[-1]+1]
+    for lo, hi in zip(edge, edge[1:]):
+        part = (r > lo) & (r < hi)
+        ax.plot(R[part], y[part], color=c, lw=2, ls=s, label={5: 'hole $p\\geq2$', 1: 'hole $p=1$'}[p] if lo == edge[0] else None)
+    z = 6 if p > 1 else 7
+    ax.plot([q/Q for q in sp], [0, 0], m, color=c, ms=5 if p > 1 else 3, mfc='w', mew=1.2, zorder=z, clip_on=False)
+    ax.plot([q/Q for q in sp], [gap(4, p, q, Q)/Q for q in sp], m, color=c, ms=6 if p > 1 else 3.5, zorder=z)
+ax.set(xlabel='coupling ratio $r=a/b$', ylabel='gap / $b$', xlim=(.4, .8), ylim=(0, 1.75), yticks=[0, .25, .5, .75, 1])
+ax.set_xticks([.4, .5, .6, 2/3, .8], ['0.4', '1/2', '0.6', '2/3', '0.8'])
+ax.legend(loc='upper left', handlelength=2.4, borderaxespad=.1, title='$n=4$; filled: at that ratio,\nopen: limit from both sides', title_fontsize=8, alignment='left')
 ax.text(-.2, 1.04, 'e', transform=ax.transAxes, fontsize=11, weight='bold', ha='right')
 fig.savefig(ROOT+'/figures/ground_states_by_ratio.png')

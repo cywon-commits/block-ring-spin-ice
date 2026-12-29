@@ -19,7 +19,7 @@ Python 3, numpy, scipy, g++가 필요합니다.
 ```
 make                                   # C++ 프로그램 컴파일
 python src/proof_2k_check.py           # 2k 정리의 검산 (수십 초)
-python src/phases_check.py 100         # 모든 결합비의 바닥상태 식을 무작위 배치 100개에서 검산 (약 1분)
+python src/phases_check.py 100         # 모든 결합비의 바닥상태 식을 무작위 배치 100개에서 검산 (몇 분)
 python tests/test_stage4.py            # 시험 5개
 python tests/test_micromag.py          # 미세자기 계산의 시험
 python scripts/run_equilibrium.py      # 평형 상태 (병렬 템퍼링, 코어 4개로 몇 시간)
@@ -41,7 +41,7 @@ python scripts/figure_window.py        # figures/length_window.png
 | 파일 | 역할 |
 | --- | --- |
 | `src/proof_2k_check.py` | 증명의 각 단계와 바닥상태 수를 작은 배치에서 정확히 확인 |
-| `src/phases_check.py` | a/b < 1 전체에서 바닥상태 수, 에너지, 첫 들뜬 상태의 식을 확인 |
+| `src/phases_check.py` | a/b < 1 전체에서 바닥상태 수, 에너지, 첫 들뜬 상태까지의 갭의 식을 확인 |
 | `src/block_ring_predictions.py`, `src/block_ring_symmetry.py` | 예측식과 대칭성 표의 계산 |
 | `src/stage4_expected.py` | 계산에 쓴 배치와 정확한 기준값 |
 | `src/ringpt.cpp`, `src/ringkmc.cpp`, `src/ringlib.py` | 병렬 템퍼링, 기각 없는 동역학 몬테카를로, 입출력 |
