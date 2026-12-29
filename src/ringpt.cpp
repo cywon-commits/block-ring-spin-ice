@@ -1,5 +1,5 @@
 // Parallel tempering for a block ring. E = sum_{i<j} J_ij x_i x_j, x_i = +-1 relative to the reference pattern (a block is uniform).
-// Moves: single flips; whole blocks; slices (the islands between neighbouring wall positions); listed small clusters.
+// Moves: single flips; whole blocks; slices (the islands between neighbouring wall positions); listed small clusters; arcs of the surrounding lattice.
 // usage: ringpt in.bin out.bin     (written and read by ringlib.py)
 #include <cstdio>
 #include <cstdlib>
@@ -16,12 +16,13 @@ static void seed(uint64_t z){for(int i=0;i<4;i++){z+=0x9e3779b97f4a7c15ULL;uint6
 template<class T> static vector<T> rd(FILE*f,size_t n){vector<T> v(n);if(n&&fread(v.data(),sizeof(T),n,f)!=n){fprintf(stderr,"short input\n");exit(2);}return v;}
 int main(int,char**v){
  FILE*f=fopen(v[1],"rb"); if(!f) return 1;
- auto H=rd<int32_t>(f,12); int n=H[0],nt=H[1],ns=H[2],nburn=H[3],every=H[4],nbin=H[5],start=H[7],S=H[8],k=H[9],nc=H[10],nkeep=H[11]; seed(H[6]);
+ auto H=rd<int32_t>(f,13); int n=H[0],nt=H[1],ns=H[2],nburn=H[3],every=H[4],nbin=H[5],start=H[7],S=H[8],k=H[9],nc=H[10],nkeep=H[11]; seed(H[6]);
  auto T=rd<double>(f,nt); auto Jd=rd<double>(f,(size_t)n*n);
  auto sl=rd<int32_t>(f,S+1);      // slice s holds the islands sl[s]..sl[s+1]-1
  auto cb=rd<int32_t>(f,k+1);      // block b holds the slices cb[b]..cb[b+1]-1
  auto ends=rd<int32_t>(f,4*k);    // islands beside cut b (which starts block b): inner before, inner after, outer before, outer after (-1: none)
- auto co=rd<int32_t>(f,nc+1); auto cm=rd<int32_t>(f,co[nc]); fclose(f);
+ auto co=rd<int32_t>(f,nc+1); auto cm=rd<int32_t>(f,co[nc]);
+ auto hs=rd<int32_t>(f,H[12]); fclose(f);   // host slice q holds the islands hs[q]..hs[q+1]-1
  for(double&q:Jd)q=ldexp(rint(ldexp(q,18)),-18);   // multiples of 2^-18: sums below 64 are exact in single precision, so nothing drifts
  vector<float> J(Jd.begin(),Jd.end());
  size_t nz=0; for(double q:Jd) nz+=fabs(q)>1e-12; bool sp=nz<0.1*n*n;
@@ -43,6 +44,7 @@ int main(int,char**v){
    for(int i=0;i<n;i++){double d=-2*x[i]*hh[i];if(d<=0||(b*d<32&&u()<exp(-b*d))){flip(r,i);E[r]+=d;}}
    if(t%3==0) for(int a=0;a<k;a++){int c=nx()%k;range(r,sl[cb[c]],sl[cb[c+1]],b);}
    if(host&&t%3==1) range(r,nr,n,b);
+   if(host) for(int a=0;a<4;a++){int m=H[12]-1,p=nx()%(m+1),q=nx()%(m+1);if(p!=q)range(r,hs[min(p,q)],hs[max(p,q)],b);}   // an arc of the host
    for(int a=0;a<S/8+1;a++){int c=nx()%S;range(r,sl[c],sl[c+1],b);}
    if(nc) for(int a=0;a<n/6+1;a++){int c=nx()%nc;double d=0;for(int p=co[c];p<co[c+1];p++){int i=cm[p];double g=hh[i];const float*jj=&J[(size_t)i*n];for(int o=co[c];o<co[c+1];o++)g-=jj[cm[o]]*x[cm[o]];d-=2*x[i]*g;}
     if(d<=0||(b*d<32&&u()<exp(-b*d))){for(int p=co[c];p<co[c+1];p++)flip(r,cm[p]);E[r]+=d;}}

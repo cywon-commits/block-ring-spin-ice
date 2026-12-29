@@ -166,7 +166,9 @@ def host():
         T = runs[0]['T']
         cut, dcut, _ = merge(runs, lambda r: near(r).sum(2))
         none = merge(runs, lambda r: r['none'])[0]
-        agree = np.mean([r['agree'].mean(1).sum(1) for r in runs], 0)/np.maximum(1e-12, np.mean([r['pos'].mean(1).sum(1) for r in runs], 0))
+        # the lattice agrees with the block before the wall; when loose ends shift the best-fitting boundary to the slice before the cut, 'block before' is one block too early
+        cb, S = runs[0]['cb'][:-1], runs[0]['pos'].shape[2]
+        agree = np.mean([sum(r['agree'][:, :, c]+r['agree'][:, :, (c+1) % S]+r['pos'][:, :, (c-1) % S]-r['agree'][:, :, (c-1) % S] for c in cb).mean(1) for r in runs], 0)/np.maximum(1e-12, cut)
         up = np.mean([r['mhost'].mean(1) for r in runs], 0)
         for i in range(len(T)):
             p = np.array([near(r)[i].mean(0) for r in runs])

@@ -67,7 +67,13 @@ def problem(k, n, l, mode='all', p=None, cuts=None, host=0, links=()):
             ends += q
     nr = len(isl)
     if host:
-        isl = isl+host_islands(n, p, host, set(links))
+        out = host_islands(n, p, host, set(links))
+        kh = np.array([(key(*i)-c0) % tot for i in out])
+        o = np.argsort(kh, kind='stable')
+        isl = isl+[out[i] for i in o]
+        hs = nr+np.r_[np.unique(kh[o], return_index=True)[1], len(out)]
+    else:
+        hs = np.zeros(0, int)
     ref = X4.reference(isl)
     at = C.arms(isl)
     K = X4.all_pairs(isl, l)
@@ -83,7 +89,7 @@ def problem(k, n, l, mode='all', p=None, cuts=None, host=0, links=()):
         q = [ix.get(z) for z in (((x, y), (x+1, y)), ((x, y+1), (x+1, y+1)), ((x, y), (x, y+1)), ((x+1, y), (x+1, y+1)))]
         if None not in q:
             pl.append(tuple(q))
-    return dict(k=k, n=n, p=p, l=l, mode=mode, isl=isl, nr=nr, ref=ref, J=K*np.outer(ref, ref), sl=sl, cb=cb, ends=np.array(ends),
+    return dict(k=k, n=n, p=p, l=l, mode=mode, isl=isl, nr=nr, ref=ref, J=K*np.outer(ref, ref), sl=sl, cb=cb, ends=np.array(ends), hs=hs,
                 clusters=sorted(set(pairs))+sorted(set(pl)), pos=u, cutpos=cutpos)
 
 
@@ -111,10 +117,10 @@ def run_pt(q, T, ns, seed, start='random', burn=.2, every=10, nbin=40, keep=0):
     nburn = int(ns*burn)
     cl = q['clusters']
     with open(d+'/i', 'wb') as o:
-        np.array([n, len(T), ns, nburn, every, nbin, seed, start != 'random', S, k, len(cl), keep], np.int32).tofile(o)
+        np.array([n, len(T), ns, nburn, every, nbin, seed, start != 'random', S, k, len(cl), keep, len(q.get('hs', ()))], np.int32).tofile(o)
         np.asarray(T, float).tofile(o)
         q['J'].astype(float).tofile(o)
-        for a in (q['sl'], q['cb'], q['ends'], np.r_[0, np.cumsum([len(c) for c in cl])], np.concatenate(cl)):
+        for a in (q['sl'], q['cb'], q['ends'], np.r_[0, np.cumsum([len(c) for c in cl])], np.concatenate(cl), q.get('hs', ())):
             np.asarray(a).astype(np.int32).tofile(o)
     subprocess.run([HERE+'/ringpt', d+'/i', d+'/o'], check=True)
     nt = len(T)

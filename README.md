@@ -9,6 +9,7 @@
 | `src/` | 증명의 검산, 병렬 템퍼링과 동역학 프로그램, 미세자기 계산 |
 | `scripts/` | 큰 계산을 돌리는 스크립트. 끊겨도 이어서 돕니다 |
 | `tests/` | 큰 계산 전에 통과해야 하는 시험 |
+| `figures/` | `scripts/`의 그림 스크립트가 `data/`의 표로 그린 그림 |
 | `data/` | 결과 요약표(CSV). 실행마다의 원자료(NPZ)는 용량이 커서 넣지 않았습니다 |
 
 ## 실행
@@ -20,10 +21,17 @@ make                                   # C++ 프로그램 컴파일
 python src/proof_2k_check.py           # 2k 정리의 검산 (수십 초)
 python src/phases_check.py 100         # 모든 결합비의 바닥상태 식을 무작위 배치 100개에서 검산 (약 1분)
 python tests/test_stage4.py            # 시험 5개
+python tests/test_micromag.py          # 미세자기 계산의 시험
 python scripts/run_equilibrium.py      # 평형 상태 (병렬 템퍼링, 코어 4개로 몇 시간)
 python scripts/run_kinetics.py         # 한 섬씩 뒤집는 동역학
 python scripts/run_host.py             # 바깥 격자에 넣은 고리
 python scripts/run_micromag.py         # 실제 섬 치수의 결합 세기
+python scripts/wall_cost.py            # 벽을 블록 안으로 옮기는 에너지 (온도 0)
+python scripts/length_window.py        # 상태가 2k개로 남는 섬 길이의 한계 (온도 0)
+python scripts/analyse.py              # 원자료를 data/의 표로 요약
+python scripts/figure_equilibrium.py   # figures/equilibrium.png
+python scripts/figure_kinetics.py      # figures/kinetics.png
+python scripts/figure_window.py        # figures/length_window.png
 ```
 
 ## 주요 파일
@@ -36,6 +44,17 @@ python scripts/run_micromag.py         # 실제 섬 치수의 결합 세기
 | `src/stage4_expected.py` | 계산에 쓴 배치와 정확한 기준값 |
 | `src/ringpt.cpp`, `src/ringkmc.cpp`, `src/ringlib.py` | 병렬 템퍼링, 기각 없는 동역학 몬테카를로, 입출력 |
 | `src/micromag.py` | 유한차분 미세자기 계산 (교환, 정자기 에너지) |
+
+## 결과 표
+
+| 표 | 내용 |
+| --- | --- |
+| `data/equilibrium.csv`, `data/wall_energy.csv` | 온도마다 벽의 자리, 유한 온도에서 잰 벽 에너지 |
+| `data/wall_cost.csv` | 벽을 블록 안으로 옮기는 온도 0의 에너지 |
+| `data/length_window.csv`, `data/length_limits.csv` | 섬 길이에 따른 바닥상태와 그 한계 |
+| `data/kinetics.csv`, `data/activation.csv`, `data/freezing.csv` | 벽이 옮겨 가는 시간, 활성화 에너지, 얼어붙는 온도 |
+| `data/host_levels.csv`, `data/host.csv` | 바깥 격자에 넣은 고리의 온도 0 준위와 온도에 따른 벽의 자리 |
+| `data/micromag.csv` | 실제 섬의 결합 세기와 꼭짓점 에너지 |
 
 ## 모형과 단위
 
