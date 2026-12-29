@@ -1,0 +1,18 @@
+system,size,islands,states
+"odd cylinder, no cuts",1,27,72
+"odd cylinder, two cuts",1,25,4
+"odd cylinder, no cuts",2,45,144
+"odd cylinder, two cuts",2,41,4
+"odd cylinder, no cuts",3,63,288
+"odd cylinder, two cuts",3,57,4
+"odd cylinder, no cuts",4,81,576
+"odd cylinder, two cuts",4,73,4
+"odd cylinder, no cuts",5,99,1152
+"odd cylinder, two cuts",5,89,4
+"odd cylinder, no cuts",6,117,2304
+"odd cylinder, two cuts",6,105,4
+"ring, five cuts",2,79,10
+"ring, five cuts",3,150,10
+"ring, five cuts",4,237,10
+"ring, five cuts",5,340,10
+"ring, five cuts",6,459,10

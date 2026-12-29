@@ -34,6 +34,14 @@ python scripts/analyse.py              # 원자료를 data/의 표로 요약
 python scripts/figure_equilibrium.py   # figures/equilibrium.png
 python scripts/figure_kinetics.py      # figures/kinetics.png
 python scripts/figure_window.py        # figures/length_window.png
+python scripts/figure_ratio.py         # figures/ground_states_by_ratio.png
+python scripts/paper_counts.py         # 논문 그림 1~3의 정확한 값 (data/paper_*.csv, 약 1분)
+python scripts/paper_wall_curve.py     # 논문 그림 4(b)의 곡선 (data/paper_wall_curve.csv)
+python scripts/paper_fig1.py           # 논문 그림 1: 설계와 바닥상태의 수 (figures/paper/, PDF와 PNG)
+python scripts/paper_fig2.py           # 논문 그림 2: 축퇴는 대칭이 아니라 섬의 수에서 온다
+python scripts/paper_fig3.py           # 논문 그림 3: 결합비 a/b에 따른 정확한 바닥상태
+python scripts/paper_fig4.py           # 논문 그림 4: 섬의 길이와 온도의 한계
+python scripts/paper_fig5.py           # 논문 그림 5: 벽의 움직임과 실제 섬
 ```
 
 ## 주요 파일
@@ -57,6 +65,7 @@ python scripts/figure_window.py        # figures/length_window.png
 | `data/length_window.csv`, `data/length_limits.csv` | 섬 길이에 따른 바닥상태와 그 한계 |
 | `data/kinetics.csv`, `data/activation.csv`, `data/freezing.csv` | 벽이 옮겨 가는 시간, 활성화 에너지, 얼어붙는 온도 |
 | `data/host_levels.csv`, `data/host.csv` | 바깥 격자에 넣은 고리의 온도 0 준위와 온도에 따른 벽의 자리 |
+| `data/paper_sizes.csv`, `data/paper_blocks.csv`, `data/paper_weak_cuts.csv`, `data/paper_levels.csv`, `data/paper_ratio.csv`, `data/paper_wall_curve.csv` | 논문 그림에 쓴 값: 크기, 블록 수, 섬이 하나 모자란 절단선, 장거리 준위, 결합비, 벽 에너지 곡선 |
 | `data/micromag.csv`, `data/micromag_mesh.csv` | 실제 섬의 결합 세기와 꼭짓점 에너지, 더 잘게 나눈 격자의 확인 |
 
 ## 모형과 단위
