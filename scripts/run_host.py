@@ -13,7 +13,12 @@ sys.path.insert(0, ROOT+'/src')
 import ringlib as R
 
 LINKS = (('U', 4), ('U', 12), ('R', 8), ('D', 12), ('D', 4))
-N, SWEEPS = 4, {0: 40000, 1: 120000}               # rings tied to the lattice mix more slowly
+N = 4
+
+
+def sweeps(l, link, t):
+    """rings tied to the lattice, thin lattices and long islands mix more slowly"""
+    return 480000 if link and t == 2 else 120000 if link or (l and t > 2) else 40000
 
 
 def jobs():
@@ -61,11 +66,11 @@ def work(j):
         np.save(g[:-4]+'_%d.tmp.npy' % os.getpid(), R.temperatures(q, hi=6. if l == 0 else 4.5, ns=1500))
         os.replace(g[:-4]+'_%d.tmp.npy' % os.getpid(), g)
     T = np.load(g)
-    r = R.run_pt(q, T, SWEEPS[link], 9000+s, 'ordered' if s < 4 else 'random')
+    r = R.run_pt(q, T, sweeps(l, link, t), 9000+s, 'ordered' if s < 4 else 'random')
     del r['keep']
     for z in ('E2', 'm', 'weak', 'none', 'ends', 'pos', 'agree', 'mhost'):
         r[z] = r[z].astype(np.float32)
-    np.savez_compressed(name(j)[:-4]+'.tmp.npz', cb=q['cb'], slicepos=q['pos'], cutpos=q['cutpos'], islands=len(q['isl']), ring=q['nr'], sweeps=SWEEPS[link], seed=9000+s, seconds=time.time()-t0, **r)
+    np.savez_compressed(name(j)[:-4]+'.tmp.npz', cb=q['cb'], slicepos=q['pos'], cutpos=q['cutpos'], islands=len(q['isl']), ring=q['nr'], sweeps=sweeps(l, link, t), seed=9000+s, seconds=time.time()-t0, **r)
     os.replace(name(j)[:-4]+'.tmp.npz', name(j))
     return '%s %.0f s, best %.4f, trips %d, temperatures %d' % (os.path.basename(name(j)), time.time()-t0, r['best'], r['trips'].sum(), len(T))
 
