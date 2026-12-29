@@ -1,0 +1,6 @@
+__pycache__/
+src/ringpt
+src/ringkmc
+data/pt/
+data/kmc/
+data/host/
