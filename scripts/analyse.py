@@ -131,7 +131,8 @@ def kinetics():
             err = np.sqrt(np.diag(cov)*max(1, chi))
             fits.append(dict(k=k, n=n, l=l, points=len(x), T_low=1/x.max(), T_high=1/x.min(), activation=c[1], activation_err=err[1], ln_tau0=c[0], ln_tau0_err=err[0], chi2_per_dof=chi))
     write('kinetics.csv', rows)
-    write('activation.csv', fits)
+    if fits:
+        write('activation.csv', fits)
     for r in rows:
         print('n%d l%.2f T%.2f | hops %4d | time per hop %10.3g +- %.2g | disordered %.3f' % (r['n'], r['l'], r['T'], r['hops'], r['time_per_hop'], r['time_per_hop_err'], r['disordered']))
     for r in fits:
@@ -147,7 +148,8 @@ def kinetics():
             left = np.cumsum(np.exp(np.minimum(w, 300)))*(T[1]-T[0])
             Tf = T[min(np.searchsorted(left, 1.), len(T)-1)]
             out.append(dict(n=r['n'], l=r['l'], spacing_nm=m['spacing_nm'], unit_K=U, barrier_eV=.626, cooling_K_per_min=1, freezing_K=Tf, freezing_in_units=Tf/U, inside_fit_range=r['T_low'] <= Tf/U <= r['T_high']))
-    write('freezing.csv', out)
+    if out:
+        write('freezing.csv', out)
     for r in out:
         print(r)
 
