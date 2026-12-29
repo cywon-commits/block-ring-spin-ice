@@ -22,7 +22,15 @@ def jobs():
         out += [(5, n, l, 'all', s) for l in (.65, 0, .5, .8, .3) if n < 6 or l != .3 for s in seeds]
         out += [(k, n, .65, 'all', s) for k in (3, 7) if n < 6 for s in seeds]
         out += [(5, n, l, 'nn', s) for l in (.65, 0) for s in seeds]
+    out += [(5, n, .65, 'mid', s) for n in (3, 4, 5, 6) for s in ((0, 4, 1, 5) if n > 4 else range(8))]
     return out
+
+
+def problem(k, n, l, mode):
+    """mode 'mid': all pairs, five cuts with those on the right side at 4 and 12 (three islands from the hole corners) instead of 2 and 14"""
+    if mode == 'mid':
+        return R.problem(k, n, l, 'all', 15, [('U', 8), ('D', 8), ('L', 8), ('R', 4), ('R', 12)])
+    return R.problem(k, n, l, mode)
 
 
 def name(j):
@@ -49,7 +57,7 @@ def work(j):
         return None
     k, n, l, mode, s = j
     t = time.time()
-    q = R.problem(k, n, l, mode)
+    q = problem(k, n, l, mode)
     g = ROOT+'/data/pt/grid_k%d_n%d_l%.2f_%s.npy' % (k, n, l, mode)
     if not os.path.exists(g):                                  # the pilot run is the same in every process
         np.save(g[:-4]+'_%d.tmp.npy' % os.getpid(), R.temperatures(q))

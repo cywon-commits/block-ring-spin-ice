@@ -11,7 +11,7 @@ sys.path.insert(0, ROOT+'/src')
 import ringlib as R
 
 TS = {0: (3.5, 3.0, 2.6, 2.3, 2.0, 1.8), .65: (2.3, 2.0, 1.75, 1.55, 1.4, 1.25)}
-SEEDS, HOPS, SECONDS = 16, 30, 60
+SEEDS, HOPS, SECONDS = 16, 30, 40
 
 
 def jobs():
