@@ -56,7 +56,7 @@ def work(a):
 
 
 if __name__ == '__main__':
-    J = [(5, n, l, m) for m in ('nn', 'all') for l in (0, .3, .5, .65, .8) for n in (3, 4, 5, 6)]+[(5, n, .65, 'mid') for n in (3, 4, 5, 6)]+[(k, n, .65, 'all') for k in (3, 7) for n in (3, 4, 5, 6)]
+    J = [(5, n, l, m) for m in ('nn', 'all') for l in (0, .3, .5, .65, .8) for n in (3, 4, 5, 6)]+[(5, n, l, 'mid') for l in (0, .65) for n in (3, 4, 5, 6)]+[(k, n, .65, 'all') for k in (3, 7) for n in (3, 4, 5, 6)]
     with Pool(int(os.environ.get('CORES', 4))) as p:
         rows = []
         for r in p.imap(work, J, chunksize=1):

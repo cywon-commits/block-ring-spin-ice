@@ -1,4 +1,4 @@
-"""Summary tables of the large runs. Run: python scripts/analyse.py        reads data/pt, data/kmc and data/host, writes data/equilibrium.csv, data/wall_energy.csv,
+"""Summary tables of the large runs. Run: python scripts/analyse.py        reads data/pt (and data/pt/long), data/kmc and data/host, writes data/equilibrium.csv, data/wall_energy.csv,
 data/kinetics.csv, data/freezing.csv and data/host.csv. Quantities are means over runs; errors are the larger of the scatter between runs and the binning error."""
 import csv
 import glob
@@ -45,10 +45,16 @@ def equilibrium():
     rows, slopes, tests = [], [], []
     cost = {(int(r['k']), int(r['n']), float(r['l']), r['model']): r for r in csv.DictReader(open(ROOT+'/data/wall_cost.csv'))}
     groups = {}
-    for f in glob.glob(ROOT+'/data/pt/k*_s?.npz'):
+    for f in glob.glob(ROOT+'/data/pt/k*_s?.npz')+glob.glob(ROOT+'/data/pt/long/k*_s?.npz'):
         m = re.match(r'k(\d)_n(\d)_l([\d.]+)_(\w+)_s(\d)', os.path.basename(f))
         groups.setdefault((int(m[1]), int(m[2]), float(m[3]), m[4]), []).append((int(m[5]), f))
     for (k, n, l, mode), fs in sorted(groups.items()):
+        long = [q for q in fs if '/long/' in q[1]]                 # the longer runs take the place of the first ones, they are not mixed
+        if long and len(long) < (8 if n < 5 else 4):
+            print('long runs not complete, not used:', k, n, l, mode)
+        fs = long if len(long) == (8 if n < 5 else 4) else [q for q in fs if q not in long]
+        if not fs:
+            continue
         runs = []
         for s, f in sorted(fs):
             r = dict(np.load(f))
@@ -88,7 +94,7 @@ def equilibrium():
         a, b = C.dumbbell(l) if l else (2., 18**.5)
         a, b = 2., 2*b/a
         slopes.append(dict(k=k, n=n, l=l, model=mode, wall_energy=sl, wall_energy_err=err, T_fit_low=T[ok].min() if ok.any() else np.nan, T_fit_high=T[ok].max() if ok.any() else np.nan, points=int(ok.sum()), half_T=half_T, nn_formula=(n-2)*(4*b-6*a) if 2*a > b else 4*(b-a)*(n-1)-2*a*n, T0_cost_low=float(cost[k, n, l, mode]['block_low']), T0_cost_mean=float(cost[k, n, l, mode]['block_mean']), T0_cut_split=float(cost[k, n, l, mode]['cut_high']),
-                           soft_T=soft, best=min(best), lowest_found_by=sum(abs(r['best']-min(best)) < 2e-3 for r in runs), runs=len(runs), trips_per_replica=trips, start_p_below_5=np.mean(p1 < .05), half_p_below_5=np.mean(p2 < .05), start_p_min=p1.min(), half_p_min=p2.min()))
+                           soft_T=soft, best=min(best), lowest_found_by=sum(abs(r['best']-min(best)) < 2e-3 for r in runs), runs=len(runs), sweeps=int(runs[0]['sweeps']), temperatures=len(T), trips_per_replica=trips, start_p_below_5=np.mean(p1 < .05), half_p_below_5=np.mean(p2 < .05), start_p_min=p1.min(), half_p_min=p2.min()))
     write('equilibrium.csv', rows)
     write('wall_energy.csv', slopes)
     for s in slopes:

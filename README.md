@@ -23,6 +23,7 @@ python src/phases_check.py 100         # 모든 결합비의 바닥상태 식을
 python tests/test_stage4.py            # 시험 5개
 python tests/test_micromag.py          # 미세자기 계산의 시험
 python scripts/run_equilibrium.py      # 평형 상태 (병렬 템퍼링, 코어 4개로 몇 시간)
+python scripts/run_equilibrium.py long # 논문 그림 2(d), 4(c), 4(d)에 쓰는 세 배 긴 계산 (1시간 반쯤)
 python scripts/run_kinetics.py         # 한 섬씩 뒤집는 동역학
 python scripts/run_host.py             # 바깥 격자에 넣은 고리
 python scripts/run_micromag.py         # 실제 섬 치수의 결합 세기

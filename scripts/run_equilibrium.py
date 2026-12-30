@@ -1,6 +1,8 @@
-"""Calculation 2 of the job specification: equilibrium by parallel tempering. Run: python scripts/run_equilibrium.py [seconds]
+"""Calculation 2 of the job specification: equilibrium by parallel tempering. Run: python scripts/run_equilibrium.py [seconds] [long]
 Every run is one file in data/pt (kept in the project folder, not in the repository); finished runs are skipped, so the script can be stopped
-and started again. Half of the seeds start from an ordered state with the wall on a random cut, half from random spins."""
+and started again. Half of the seeds start from an ordered state with the wall on a random cut, half from random spins.
+With the word long: three times longer runs with new random numbers, in data/pt/long, for the curves shown in the paper (at least ten round trips
+of every replica between the hottest and the coldest temperature). analyse.py uses them in place of the shorter runs."""
 import os
 import sys
 import time
@@ -10,12 +12,17 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT+'/src')
 import ringlib as R
 
-SWEEPS = 100000
+LONG = 'long' in sys.argv
+SWEEPS = 300000 if LONG else 100000
+SEED = 2000 if LONG else 1000
 VERSION = 1
 
 
 def jobs():
     """k, n, l, mode, seed. Eight seeds up to n = 4, four for the larger rings (seeds 0, 1 ordered and 4, 5 random)"""
+    if LONG:
+        seeds = lambda n: range(8) if n < 5 else (0, 4, 1, 5)
+        return [(5, n, l, 'mid', s) for n, l in ((5, .65), (6, .65), (4, .65), (3, .65), (5, 0), (6, 0), (4, 0), (3, 0)) for s in seeds(n)]+[(5, 5, .65, 'all', s) for s in seeds(5)]
     out = []
     for n in (3, 4, 5, 6):
         seeds = range(8) if n < 5 else (0, 4, 1, 5)
@@ -34,7 +41,7 @@ def problem(k, n, l, mode):
 
 
 def name(j):
-    return ROOT+'/data/pt/k%d_n%d_l%.2f_%s_s%d.npz' % j
+    return ROOT+'/data/pt/'+'long/'*LONG+'k%d_n%d_l%.2f_%s_s%d.npz' % j
 
 
 def corr_time(w):
@@ -63,20 +70,22 @@ def work(j):
         np.save(g[:-4]+'_%d.tmp.npy' % os.getpid(), R.temperatures(q))
         os.replace(g[:-4]+'_%d.tmp.npy' % os.getpid(), g)
     T = np.load(g)
-    r = R.run_pt(q, T, SWEEPS, 1000+s, 'ordered' if s < 4 else 'random')
+    r = R.run_pt(q, T, SWEEPS, SEED+s, 'ordered' if s < 4 else 'random')
     r['tau'] = np.array([corr_time(r['wall'][:, i]) for i in range(len(T))])
     for z in ('wall', 'keep', 'agree', 'mhost'):
         del r[z]
     for z in ('E2', 'm', 'weak', 'none', 'ends', 'pos'):
         r[z] = r[z].astype(np.float32)
-    np.savez_compressed(name(j)[:-4]+'.tmp.npz', cb=q['cb'], slicepos=q['pos'], cutpos=q['cutpos'], islands=len(q['isl']), sweeps=SWEEPS, seed=1000+s, version=VERSION, seconds=time.time()-t, **r)
+    np.savez_compressed(name(j)[:-4]+'.tmp.npz', cb=q['cb'], slicepos=q['pos'], cutpos=q['cutpos'], islands=len(q['isl']), sweeps=SWEEPS, seed=SEED+s, version=VERSION, seconds=time.time()-t, **r)
     os.replace(name(j)[:-4]+'.tmp.npz', name(j))
     return '%s %.0f s, best %.4f, trips %d' % (os.path.basename(name(j)), time.time()-t, r['best'], r['trips'].sum())
 
 
-END = time.time()+float(sys.argv[1]) if len(sys.argv) > 1 else np.inf
+LIMIT = [float(q) for q in sys.argv[1:] if q != 'long']
+END = time.time()+LIMIT[0] if LIMIT else np.inf
 if __name__ == '__main__':
     J = jobs()
+    os.makedirs(os.path.dirname(name(J[0])), exist_ok=True)
     with Pool(int(os.environ.get('CORES', 4))) as p:
         for i in p.imap_unordered(work, J, chunksize=1):
             if i:

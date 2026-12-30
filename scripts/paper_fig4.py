@@ -1,5 +1,5 @@
 """Figure 4 of the paper: how long the islands may be, and up to which temperature the wall stays on a cut. Run: python scripts/paper_fig4.py
-Reads data/length_limits.csv, data/wall_sum.csv, data/paper_wall_curve.csv (from scripts/paper_wall_curve.py), data/equilibrium.csv (all pairs of islands, five blocks). Tables use a = 2; here energies are divided by a."""
+Reads data/length_limits.csv, data/wall_sum.csv, data/paper_wall_curve.csv (from scripts/paper_wall_curve.py), data/equilibrium.csv (all pairs of islands, five blocks, cuts at least three islands from the hole corners: model 'mid'). Tables use a = 2; here energies are divided by a."""
 from scipy.optimize import brentq
 from paper_style import *
 import proof_2k_check as C
@@ -47,7 +47,7 @@ letter(ax, 'b', -.16, 1.01)
 for i, (l, t) in enumerate(((0., 'point dipoles, $\\ell=0$'), (.65, 'long islands, $\\ell=0.65$'))):
     ax = fig.add_subplot(g[1, i])
     for n, (c, m) in WIDTH.items():
-        r = [v for v in pick(E, k=5, n=n, l=l, model='all') if .045 < v['T']/2 < 3.6]
+        r = [v for v in pick(E, k=5, n=n, l=l, model='mid') if .045 < v['T']/2 < 3.6]
         T = col(r, 'T')/2
         ax.plot(T, col(r, 'disordered'), color=c, lw=1, ls=(0, (2, 1.5)))
         ax.errorbar(T, col(r, 'on_cut'), col(r, 'on_cut_err'), color=c, marker=m, ms=3.2, lw=1.2, elinewidth=.8, label='$n=%d$' % n)
