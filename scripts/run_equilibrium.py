@@ -81,7 +81,7 @@ def work(j):
     return '%s %.0f s, best %.4f, trips %d' % (os.path.basename(name(j)), time.time()-t, r['best'], r['trips'].sum())
 
 
-LIMIT = [float(q) for q in sys.argv[1:] if q != 'long']
+LIMIT = [float(q) for q in sys.argv[1:] if q.replace('.', '', 1).isdigit()]
 END = time.time()+LIMIT[0] if LIMIT else np.inf
 if __name__ == '__main__':
     J = jobs()

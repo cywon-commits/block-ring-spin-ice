@@ -109,12 +109,13 @@ KB = 8.617333e-5                                              # eV/K
 
 
 def kinetics():
-    """hops: the wall reaches another cut than the one it sat on last. Rate = all hops of a set of runs over their whole ordered time"""
+    """hops: the wall reaches another cut than the one it sat on last. Rate = all hops of a set of runs over their whole ordered time.
+    model as in equilibrium.csv: 'mid' has all cuts at least three islands from the hole corners, 'all' has two cuts one island from a corner"""
     rows, fits, sets = [], [], {}
-    for f in glob.glob(ROOT+'/data/kmc/k*_s??.npz'):
+    for f in glob.glob(ROOT+'/data/kmc/k*_s??.npz')+glob.glob(ROOT+'/data/kmc/mid/k*_s??.npz'):
         m = re.match(r'k(\d)_n(\d)_l([\d.]+)_T([\d.]+)_s', os.path.basename(f))
-        sets.setdefault((int(m[1]), int(m[2]), float(m[3])), {}).setdefault(float(m[4]), []).append(dict(np.load(f)))
-    for (k, n, l), g in sorted(sets.items()):
+        sets.setdefault((int(m[1]), int(m[2]), float(m[3]), 'mid' if '/mid/' in f else 'all'), {}).setdefault(float(m[4]), []).append(dict(np.load(f)))
+    for (k, n, l, mode), g in sorted(sets.items()):
         x, y, e = [], [], []
         for T, runs in sorted(g.items()):
             h = np.array([len(r['hop']) for r in runs])
@@ -123,7 +124,7 @@ def kinetics():
             tau = t.sum()/H if H else np.nan
             jk = np.array([(t.sum()-a)/(H-b) if H > b else np.nan for a, b in zip(t, h)])            # leave one run out
             err = max(np.sqrt((len(h)-1)*np.mean((jk-jk.mean())**2)), tau/max(H, 1)**.5) if H else np.nan
-            rows.append(dict(k=k, n=n, l=l, T=T, runs=len(runs), hops=int(H), total_time=t.sum(), time_per_hop=tau, time_per_hop_err=err, disordered=D, events=sum(float(r['events']) for r in runs)))
+            rows.append(dict(k=k, n=n, l=l, model=mode, T=T, runs=len(runs), hops=int(H), total_time=t.sum(), time_per_hop=tau, time_per_hop_err=err, disordered=D, events=sum(float(r['events']) for r in runs)))
             if H >= 10 and D < .02:
                 x.append(1/T)
                 y.append(np.log(tau))
@@ -135,14 +136,14 @@ def kinetics():
             c = cov@A.T@(y/e)
             chi = (((y-c[0]-c[1]*x)/e)**2).sum()/(len(x)-2)
             err = np.sqrt(np.diag(cov)*max(1, chi))
-            fits.append(dict(k=k, n=n, l=l, points=len(x), T_low=1/x.max(), T_high=1/x.min(), activation=c[1], activation_err=err[1], ln_tau0=c[0], ln_tau0_err=err[0], chi2_per_dof=chi))
+            fits.append(dict(k=k, n=n, l=l, model=mode, points=len(x), T_low=1/x.max(), T_high=1/x.min(), activation=c[1], activation_err=err[1], ln_tau0=c[0], ln_tau0_err=err[0], chi2_per_dof=chi))
     write('kinetics.csv', rows)
     if fits:
         write('activation.csv', fits)
     for r in rows:
-        print('n%d l%.2f T%.2f | hops %4d | time per hop %10.3g +- %.2g | disordered %.3f' % (r['n'], r['l'], r['T'], r['hops'], r['time_per_hop'], r['time_per_hop_err'], r['disordered']))
+        print('n%d l%.2f %s T%.2f | hops %4d | time per hop %10.3g +- %.2g | disordered %.3f' % (r['n'], r['l'], r['model'], r['T'], r['hops'], r['time_per_hop'], r['time_per_hop_err'], r['disordered']))
     for r in fits:
-        print('n%d l%.2f | activation %.2f +- %.2f, ln tau0 %.2f +- %.2f, chi2 %.1f (%d points, T %.2f-%.2f)' % (r['n'], r['l'], r['activation'], r['activation_err'], r['ln_tau0'], r['ln_tau0_err'], r['chi2_per_dof'], r['points'], r['T_low'], r['T_high']))
+        print('n%d l%.2f %s | activation %.2f +- %.2f, ln tau0 %.2f +- %.2f, chi2 %.1f (%d points, T %.2f-%.2f)' % (r['n'], r['l'], r['model'], r['activation'], r['activation_err'], r['ln_tau0'], r['ln_tau0_err'], r['chi2_per_dof'], r['points'], r['T_low'], r['T_high']))
     # freezing: rate = nu0 exp(-Eb/kT)/tau0 exp(-activation*unit/T); the last hop on cooling at q falls where the rest of the integral of rate/q is one
     out = []
     M = [r for r in csv.DictReader(open(ROOT+'/data/micromag.csv')) if r['island'] == '470x170x2.5']
@@ -153,7 +154,7 @@ def kinetics():
             w = np.log(1e9)-r['ln_tau0']-(.626/KB+r['activation']*U)/T-np.log(1/60)
             left = np.cumsum(np.exp(np.minimum(w, 300)))*(T[1]-T[0])
             Tf = T[min(np.searchsorted(left, 1.), len(T)-1)]
-            out.append(dict(n=r['n'], l=r['l'], spacing_nm=m['spacing_nm'], unit_K=U, barrier_eV=.626, cooling_K_per_min=1, freezing_K=Tf, freezing_in_units=Tf/U, inside_fit_range=r['T_low'] <= Tf/U <= r['T_high']))
+            out.append(dict(n=r['n'], l=r['l'], model=r['model'], spacing_nm=m['spacing_nm'], unit_K=U, barrier_eV=.626, cooling_K_per_min=1, freezing_K=Tf, freezing_in_units=Tf/U, inside_fit_range=r['T_low'] <= Tf/U <= r['T_high']))
     if out:
         write('freezing.csv', out)
     for r in out:

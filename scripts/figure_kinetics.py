@@ -19,8 +19,9 @@ def load(f):
     return out
 
 
-K, F, M = load('kinetics.csv'), load('activation.csv'), load('micromag.csv')
-W = [r for r in load('wall_cost.csv') if r['k'] == 5 and r['model'] == 'all']
+K, F = ([r for r in load(f) if r['model'] == 'mid'] for f in ('kinetics.csv', 'activation.csv'))      # all cuts at least three islands from the hole corners
+M = load('micromag.csv')
+W = [r for r in load('wall_cost.csv') if r['k'] == 5 and r['model'] == 'mid']
 fig, ax = plt.subplots(2, 2, figsize=(7.2, 5.6))
 fig.subplots_adjust(left=.085, right=.955, top=.93, bottom=.085, wspace=.27, hspace=.42)
 for a, l, t in ((ax[0, 0], 0., 'point dipoles, $\\ell=0$'), (ax[0, 1], .65, 'long islands, $\\ell=0.65$')):
@@ -46,7 +47,7 @@ for l, c, m in ((0., '#3A3A3A', 'o'), (.65, '#C4511B', '^')):
     off = ((y-w)/e**2).sum()/(1/e**2).sum()
     a.plot([3, 4, 5, 6], w+off, color=c, lw=1.2, ls='--')
     a.text(f[-1]['n']+.13, f[-1]['activation'], '$\\ell=%g$' % l, color=c, va='center', fontsize=8)
-a.text(2.95, 33.5, 'dashed: cost of the wall in a block\n(zero temperature) plus a constant', fontsize=7.5, va='top')
+a.text(2.95, 45.5, 'dashed: cost of the wall in a block\n(zero temperature) plus a constant', fontsize=7.5, va='top')
 a.set(xlabel='ring width $n$ (loops)', ylabel='activation energy of a hop', xticks=(3, 4, 5, 6), xlim=(2.8, 6.8), ylim=(0, None))
 a.set_title('energy to move the wall by one cut', loc='left')
 a = ax[1, 1]

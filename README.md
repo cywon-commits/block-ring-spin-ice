@@ -24,7 +24,7 @@ python tests/test_stage4.py            # 시험 5개
 python tests/test_micromag.py          # 미세자기 계산의 시험
 python scripts/run_equilibrium.py      # 평형 상태 (병렬 템퍼링, 코어 4개로 몇 시간)
 python scripts/run_equilibrium.py long # 논문 그림 2(d), 4(c), 4(d)에 쓰는 세 배 긴 계산 (1시간 반쯤)
-python scripts/run_kinetics.py         # 한 섬씩 뒤집는 동역학
+python scripts/run_kinetics.py         # 한 섬씩 뒤집는 동역학 (절단선이 모서리에서 세 칸 이상; all을 붙이면 처음 배치)
 python scripts/run_host.py             # 바깥 격자에 넣은 고리
 python scripts/run_micromag.py         # 실제 섬 치수의 결합 세기
 python scripts/micromag_mesh.py        # 얇은 섬을 2.5 nm 격자로 다시 계산한 확인
@@ -64,7 +64,7 @@ python scripts/paper_fig5.py           # 논문 그림 5: 벽의 움직임과 �
 | `data/wall_cost.csv` | 벽을 블록 안으로 옮기는 온도 0의 에너지 |
 | `data/wall_sum.csv` | 그 에너지가 n이 1 늘 때 커지는 양: 무한한 벽의 격자 합과 고리에서 잰 값 |
 | `data/length_window.csv`, `data/length_limits.csv` | 섬 길이에 따른 바닥상태와 그 한계 |
-| `data/kinetics.csv`, `data/activation.csv`, `data/freezing.csv` | 벽이 옮겨 가는 시간, 활성화 에너지, 얼어붙는 온도 |
+| `data/kinetics.csv`, `data/activation.csv`, `data/freezing.csv` | 벽이 옮겨 가는 시간, 활성화 에너지, 얼어붙는 온도 (model의 mid는 모든 절단선이 모서리에서 세 칸 이상, all은 두 곳이 한 칸 떨어진 배치) |
 | `data/host_levels.csv`, `data/host.csv` | 바깥 격자에 넣은 고리의 온도 0 준위와 온도에 따른 벽의 자리 |
 | `data/paper_sizes.csv`, `data/paper_blocks.csv`, `data/paper_weak_cuts.csv`, `data/paper_levels.csv`, `data/paper_ratio.csv`, `data/paper_wall_curve.csv` | 논문 그림에 쓴 값: 크기, 블록 수, 섬이 하나 모자란 절단선, 장거리 준위, 결합비, 벽 에너지 곡선 |
 | `data/micromag.csv`, `data/micromag_mesh.csv` | 실제 섬의 결합 세기와 꼭짓점 에너지, 더 잘게 나눈 격자의 확인 |

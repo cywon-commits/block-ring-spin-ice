@@ -2,8 +2,8 @@
 Reads data/kinetics.csv, data/activation.csv, data/wall_cost.csv, data/micromag.csv, data/micromag_mesh.csv. Tables use a = 2; here energies are divided by a."""
 from paper_style import *
 
-K, F, M = table('kinetics.csv'), table('activation.csv'), table('micromag.csv')
-W = pick(table('wall_cost.csv'), k=5, model='all')
+K, F, M = pick(table('kinetics.csv'), model='mid'), pick(table('activation.csv'), model='mid'), table('micromag.csv')      # all cuts at least three islands from the hole corners
+W = pick(table('wall_cost.csv'), k=5, model='mid')
 fig, (a, b, c) = plt.subplots(1, 3, figsize=(7, 2.75))
 fig.subplots_adjust(left=.075, right=.985, top=.88, bottom=.17, wspace=.42)
 
@@ -29,9 +29,9 @@ for l, q, m in ((0., '#3A3A3A', 'o'), (.65, IN, '^')):
     off = ((y-w)/e**2).sum()/(1/e**2).sum()
     b.plot([3, 4, 5, 6], w+off, color=q, lw=1.1, ls='--')
     print('l = %g: activation = cost + %.2f +- %.2f (units of a)' % (l, off, (1/e**2).sum()**-.5))
-b.text(4.05, 13.2, '$\\ell=0$', color='#3A3A3A', fontsize=8, ha='right')
-b.text(5.9, 3.7, '$\\ell=0.65$', color=IN, fontsize=8, ha='right')
-b.set(xlabel='ring width $n$', ylabel='activation energy / $a$', xticks=(3, 4, 5, 6), xlim=(2.7, 6.3), ylim=(0, 18), yticks=(0, 5, 10, 15))
+b.text(4.3, 14.2, '$\\ell=0$', color='#3A3A3A', fontsize=8, ha='right')
+b.text(5.9, 3.0, '$\\ell=0.65$', color=IN, fontsize=8, ha='right')
+b.set(xlabel='ring width $n$', ylabel='activation energy / $a$', xticks=(3, 4, 5, 6), xlim=(2.7, 6.3), ylim=(0, 24), yticks=(0, 5, 10, 15, 20))
 letter(b, 'b', -.12, 1.03)
 
 # c: energy ratio of real islands, micromagnetics
